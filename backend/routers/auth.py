@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from auth import crear_token, hash_password, usuario_actual, verificar_password
-from database import get_db
+from database import get_db, guardar_cambios
 from models.usuario import Usuario
 from schemas.usuarios import Login, LoginRespuesta, RegistroPublico, UsuarioRespuesta
 
 router = APIRouter()
+
 
 @router.post("/login", response_model=LoginRespuesta)
 def login(datos: Login, db: Session = Depends(get_db)):
@@ -19,6 +20,7 @@ def login(datos: Login, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos")
 
     return {"token": crear_token(usuario), "usuario": usuario}
+
 
 @router.post("/registro", response_model=LoginRespuesta, status_code=201)
 def registro(datos: RegistroPublico, db: Session = Depends(get_db)):
@@ -38,10 +40,11 @@ def registro(datos: RegistroPublico, db: Session = Depends(get_db)):
     )
 
     db.add(nuevo_usuario)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(nuevo_usuario)
 
     return {"token": crear_token(nuevo_usuario), "usuario": nuevo_usuario}
+
 
 @router.get("/me", response_model=UsuarioRespuesta)
 def me(usuario: Usuario = Depends(usuario_actual)):

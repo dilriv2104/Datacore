@@ -1,53 +1,49 @@
 # Backend DataCore
 
-La API está construida con FastAPI y Python. Su trabajo es recibir las solicitudes del frontend, validar los datos, aplicar reglas de negocio, consultar PostgreSQL mediante SQLAlchemy y devolver respuestas JSON.
+La API está construida con FastAPI y Python. Recibe las solicitudes del frontend, valida los datos, aplica las reglas de negocio y consulta PostgreSQL mediante SQLAlchemy.
 
 ## Archivos principales
 
-- `main.py`: crea la aplicación FastAPI y registra todos los routers.
-- `database.py`: configura SQLAlchemy y abre/cierra sesiones de PostgreSQL.
+- `main.py`: crea la aplicación FastAPI, registra los routers y centraliza el manejo de errores.
+- `database.py`: configura SQLAlchemy, abre/cierra sesiones y confirma transacciones con `try/except` y `rollback`.
 - `auth.py`: hash de contraseñas, JWT, autenticación y roles.
-- `crear_admin.py`: crea de forma segura el primer administrador desde la terminal.
+- `crear_admin.py`: crea el primer administrador desde la terminal.
 - `models/`: representa las tablas de PostgreSQL mediante clases SQLAlchemy.
 - `schemas/`: define y valida los datos de entrada y salida con Pydantic.
 - `routers/`: agrupa los endpoints por módulo.
 
-## Importante sobre los datos
+## Configurar PostgreSQL
 
-El backend ya no ejecuta ningún `seed` al arrancar. No crea usuarios, productos, clientes o proveedores de demostración automáticamente.
+1. Crea la base de datos `datacore` en PostgreSQL.
+2. Copia `.env.example` como `.env`.
+3. Configura `DATABASE_URL` con tus credenciales locales y cambia `JWT_SECRET`.
+4. Ejecuta `database/01_esquema.sql` sobre la base de datos.
 
-El primer administrador se crea con:
+Ejemplo de `DATABASE_URL`:
 
-```powershell
-python crear_admin.py
+```env
+DATABASE_URL=postgresql+psycopg://postgres:TU_PASSWORD@localhost:5432/datacore
+JWT_SECRET=REEMPLAZA_POR_UNA_CLAVE_ALEATORIA
+JWT_EXPIRE_MINUTES=480
 ```
 
-Luego los registros se crean desde la aplicación o desde los endpoints.
+## Crear el administrador inicial
 
-## Seguridad
+El backend no crea datos automáticamente al arrancar. Para crear el primer administrador ejecuta `python crear_admin.py` desde esta carpeta.
 
-Las contraseñas se almacenan como `sal$hash` usando PBKDF2-HMAC-SHA256. El login entrega un JWT. Las rutas protegidas reciben el token como:
+## Manejo de errores
 
-```text
-Authorization: Bearer <token>
-```
+Las operaciones de escritura utilizan `guardar_cambios(db)`. Si PostgreSQL devuelve un error, la función ejecuta `rollback()` y propaga el error para que FastAPI responda con un mensaje controlado. Los errores inesperados también se registran en el servidor sin exponer detalles internos al frontend.
 
-`usuario_actual` comprueba que el token sea válido y que el usuario siga activo. `requiere_rol(...)` comprueba los permisos.
-
-## Dashboard
-
-`GET /reportes/dashboard` es el dashboard administrativo. Está en `routers/reportes.py` y consulta PostgreSQL mediante SQLAlchemy. Calcula valor de inventario, productos activos, stock bajo, ventas, compras, productos más vendidos e inventario por categoría.
-
-## Ejecutar
+## Ejecutar en Windows PowerShell
 
 ```powershell
-python -m venv venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 python crear_admin.py
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
-La documentación interactiva queda en `http://localhost:8000/docs`.
+La documentación interactiva queda en `http://127.0.0.1:8000/docs`.

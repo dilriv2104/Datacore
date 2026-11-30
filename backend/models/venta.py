@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric
 from database import Base
 
+
 class Venta(Base):
     __tablename__ = "venta"
 
@@ -9,6 +10,7 @@ class Venta(Base):
     fecha = Column(DateTime, default=datetime.utcnow)
     id_usuario_vendedor = Column(Integer, ForeignKey("usuario.id_usuario"), nullable=False)
     id_cliente = Column(Integer, ForeignKey("cliente.id_cliente"), nullable=False)
+
 
 class DetalleVenta(Base):
     __tablename__ = "detalle_venta"

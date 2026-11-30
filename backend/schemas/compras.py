@@ -2,10 +2,12 @@ from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
+
 class DetalleCompraCrear(BaseModel):
     id_producto: int
     cantidad: int = Field(gt=0)
     precio_compra: Decimal = Field(gt=0)
+
 
 class DetalleCompraRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -15,9 +17,11 @@ class DetalleCompraRespuesta(BaseModel):
     id_orden_compra: int
     id_producto: int
 
+
 class OrdenCompraCrear(BaseModel):
     id_proveedor: int
     detalles: list[DetalleCompraCrear]
+
 
 class OrdenCompraRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)

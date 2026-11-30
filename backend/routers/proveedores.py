@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from auth import requiere_rol
-from database import get_db
+from database import get_db, guardar_cambios
 from models.proveedor import Proveedor
 from models.usuario import Usuario
 from schemas.proveedores import ProveedorCrear, ProveedorRespuesta
@@ -26,7 +26,7 @@ def crear_proveedor(
 ):
     proveedor = Proveedor(**datos.model_dump())
     db.add(proveedor)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(proveedor)
     return proveedor
 
@@ -45,7 +45,7 @@ def editar_proveedor(
     for campo, valor in datos.model_dump().items():
         setattr(proveedor, campo, valor)
 
-    db.commit()
+    guardar_cambios(db)
     db.refresh(proveedor)
     return proveedor
 
@@ -61,6 +61,6 @@ def cambiar_estado_proveedor(
         raise HTTPException(status_code=404, detail="Proveedor no encontrado")
 
     proveedor.estado = not proveedor.estado
-    db.commit()
+    guardar_cambios(db)
     db.refresh(proveedor)
     return proveedor

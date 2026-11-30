@@ -1,43 +1,25 @@
-
-# Python
+# Python y entornos locales
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+*.pyo
 
-# Variables de entorno
+# Variables y secretos
 .env
 *.env
 !.env.example
 
-# Node
-node_modules/
-
-# Archivos compilados
-dist/
-
-# Sistema
-.DS_Store
-Thumbs.db
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-backend/venv/
-
-# Node
+# Frontend
 node_modules/
 dist/
-
-# TypeScript
 *.tsbuildinfo
 
-# Variables de entorno
-.env
-*.env
-!.env.example
+# Archivos temporales y reportes
+.pytest_cache/
+.coverage
+htmlcov/
 
-# Sistema
+# Sistema operativo
 .DS_Store
 Thumbs.db

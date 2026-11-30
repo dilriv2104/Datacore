@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from auth import requiere_rol
-from database import get_db
+from database import get_db, guardar_cambios
 from models.cliente import Cliente
 from models.usuario import Usuario
 from schemas.clientes import ClienteCrear, ClienteRespuesta
@@ -26,7 +26,7 @@ def crear_cliente(
 ):
     cliente = Cliente(**datos.model_dump())
     db.add(cliente)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(cliente)
     return cliente
 
@@ -45,7 +45,7 @@ def editar_cliente(
     for campo, valor in datos.model_dump().items():
         setattr(cliente, campo, valor)
 
-    db.commit()
+    guardar_cambios(db)
     db.refresh(cliente)
     return cliente
 
@@ -61,6 +61,6 @@ def cambiar_estado_cliente(
         raise HTTPException(status_code=404, detail="Cliente no encontrado")
 
     cliente.estado = not cliente.estado
-    db.commit()
+    guardar_cambios(db)
     db.refresh(cliente)
     return cliente

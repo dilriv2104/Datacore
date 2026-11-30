@@ -3,7 +3,7 @@
 from getpass import getpass
 
 from auth import hash_password
-from database import SessionLocal
+from database import SessionLocal, guardar_cambios
 from models.usuario import Usuario
 
 
@@ -38,7 +38,7 @@ def main():
             estado=True,
         )
         db.add(usuario)
-        db.commit()
+        guardar_cambios(db)
         print("Administrador creado correctamente.")
     except Exception as error:
         db.rollback()

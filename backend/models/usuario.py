@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 from database import Base
 
+
 class Usuario(Base):
     __tablename__ = "usuario"
 

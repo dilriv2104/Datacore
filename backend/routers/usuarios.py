@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from auth import hash_password, requiere_rol
-from database import get_db
+from database import get_db, guardar_cambios
 from models.usuario import Usuario
 from schemas.usuarios import UsuarioCrear, UsuarioRespuesta
 
 router = APIRouter()
+
 
 @router.get("", response_model=list[UsuarioRespuesta])
 def listar_usuarios(
@@ -14,6 +15,7 @@ def listar_usuarios(
 ):
     return db.query(Usuario).order_by(Usuario.id_usuario.desc()).all()
 
+
 @router.post("", response_model=UsuarioRespuesta, status_code=201)
 def crear_usuario(
     datos: UsuarioCrear,
@@ -21,7 +23,8 @@ def crear_usuario(
     _admin: Usuario = Depends(requiere_rol("administrador")),
 ):
     if datos.rol not in ("administrador", "vendedor"):
-        raise HTTPException(status_code=400, detail="Solo se pueden crear administradores o vendedores")
+        raise HTTPException(
+            status_code=400, detail="Solo se pueden crear administradores o vendedores")
 
     correo = datos.correo.lower().strip()
 
@@ -39,9 +42,10 @@ def crear_usuario(
     )
 
     db.add(nuevo_usuario)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(nuevo_usuario)
     return nuevo_usuario
+
 
 @router.patch("/{id_usuario}/estado", response_model=UsuarioRespuesta)
 def cambiar_estado(
@@ -55,6 +59,6 @@ def cambiar_estado(
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
 
     usuario.estado = not usuario.estado
-    db.commit()
+    guardar_cambios(db)
     db.refresh(usuario)
     return usuario

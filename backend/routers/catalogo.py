@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from auth import requiere_rol, usuario_actual
-from database import get_db
+from database import get_db, guardar_cambios
 from models.categoria import Categoria
 from models.producto import Producto
 from models.usuario import Usuario
@@ -55,7 +55,7 @@ def crear_categoria(
 
     categoria = Categoria(**datos.model_dump())
     db.add(categoria)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(categoria)
     return categoria
 
@@ -81,7 +81,7 @@ def editar_categoria(
     for campo, valor in datos.model_dump().items():
         setattr(categoria, campo, valor)
 
-    db.commit()
+    guardar_cambios(db)
     db.refresh(categoria)
     return categoria
 
@@ -97,7 +97,7 @@ def inactivar_categoria(
         raise HTTPException(status_code=404, detail="Categoría no encontrada")
 
     categoria.estado = False
-    db.commit()
+    guardar_cambios(db)
     return {"mensaje": "Categoría inactivada"}
 
 
@@ -132,7 +132,7 @@ def crear_producto(
 
     producto = Producto(**datos.model_dump())
     db.add(producto)
-    db.commit()
+    guardar_cambios(db)
     db.refresh(producto)
     return producto
 
@@ -155,7 +155,7 @@ def editar_producto(
     for campo, valor in datos.model_dump().items():
         setattr(producto, campo, valor)
 
-    db.commit()
+    guardar_cambios(db)
     db.refresh(producto)
     return producto
 
@@ -171,5 +171,5 @@ def inactivar_producto(
         raise HTTPException(status_code=404, detail="Producto no encontrado")
 
     producto.estado = False
-    db.commit()
+    guardar_cambios(db)
     return {"mensaje": "Producto eliminado correctamente"}

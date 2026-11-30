@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+
 class UsuarioCrear(BaseModel):
     nombre: str = Field(min_length=2, max_length=100)
     correo: str
@@ -9,12 +10,14 @@ class UsuarioCrear(BaseModel):
     rol: str = "vendedor"
     id_localidad: int | None = None
 
+
 class RegistroPublico(BaseModel):
     nombre: str = Field(min_length=2, max_length=100)
     correo: str
     contrasena: str = Field(min_length=4)
     telefono: str | None = None
     direccion: str | None = None
+
 
 class UsuarioRespuesta(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -28,9 +31,11 @@ class UsuarioRespuesta(BaseModel):
     rol: str
     id_localidad: int | None = None
 
+
 class Login(BaseModel):
     correo: str
     contrasena: str
+
 
 class LoginRespuesta(BaseModel):
     token: str

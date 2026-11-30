@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
 from database import Base
 
+
 class OrdenCompra(Base):
     __tablename__ = "orden_compra"
 
@@ -10,6 +11,7 @@ class OrdenCompra(Base):
     fecha = Column(DateTime, default=datetime.utcnow)
     id_proveedor = Column(Integer, ForeignKey("proveedor.id_proveedor"), nullable=False)
     id_usuario_administrador = Column(Integer, ForeignKey("usuario.id_usuario"), nullable=False)
+
 
 class DetalleCompra(Base):
     __tablename__ = "detalle_compra"

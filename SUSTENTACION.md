@@ -355,6 +355,8 @@ Agrega CORS para permitir que el frontend local se comunique con la API.
 
 Define `/` y `/health`.
 
+También registra manejadores globales de errores. Los errores de PostgreSQL y los errores inesperados se guardan en el registro del servidor y se responden al frontend con mensajes controlados, sin revelar detalles internos.
+
 Después registra los routers con `include_router`.
 
 Por ejemplo:
@@ -827,191 +829,7 @@ Reportes.tsx
 
 ---
 
-# 33. CÓMO PROBAR LA API EN SWAGGER
-
-Arrancar:
-
-```powershell
-cd backend
-.\venv\Scripts\Activate.ps1
-uvicorn main:app --reload
-```
-
-Abrir:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-## Prueba 1: API
-
-`GET /`
-
-Debe responder con estado `ok`.
-
-## Prueba 2: salud
-
-`GET /health`
-
-Debe responder `healthy`.
-
-## Prueba 3: login
-
-`POST /auth/login`
-
-Usar las credenciales del administrador que se creó con `crear_admin.py`.
-
-## Prueba 4: autorización
-
-Copiar el JWT de la respuesta y pulsar **Authorize**.
-
-## Prueba 5: categorías
-
-`GET /categorias`.
-
-Luego crear una con `POST /categorias`.
-
-Ejemplo:
-
-```json
-{
-  "nombre_categoria": "Abarrotes",
-  "descripcion": "Productos de consumo",
-  "estado": true
-}
-```
-
-## Prueba 6: producto
-
-Primero consultar categorías y usar un `id_categoria` real.
-
-```json
-{
-  "nombre": "Producto de prueba",
-  "descripcion": "Producto creado durante la prueba",
-  "stock": 10,
-  "precio_unitario": 5000,
-  "unidad_medida": "Unidad",
-  "fecha_entrada": "2026-09-18",
-  "fecha_caducidad": null,
-  "estado": true,
-  "id_categoria": 1
-}
-```
-
-El `1` es solamente un ejemplo. Debe sustituirse por un ID que exista.
-
-## Prueba 7: validación de stock
-
-Intentar crear producto con:
-
-```json
-"stock": -1
-```
-
-Pydantic debe rechazarlo.
-
-## Prueba 8: cliente
-
-`POST /clientes`:
-
-```json
-{
-  "nombre": "Cliente de prueba",
-  "correo": "cliente@ejemplo.com",
-  "telefono": "3000000000",
-  "direccion": "Bogotá",
-  "id_localidad": null,
-  "estado": true
-}
-```
-
-## Prueba 9: proveedor
-
-Con administrador:
-
-`POST /proveedores`:
-
-```json
-{
-  "nombre": "Proveedor de prueba",
-  "correo": "proveedor@ejemplo.com",
-  "telefono": "3000000001",
-  "direccion": "Bogotá",
-  "id_localidad": null,
-  "estado": true
-}
-```
-
-## Prueba 10: compra
-
-Primero consultar `/proveedores` y `/productos` para obtener IDs reales.
-
-Ejemplo:
-
-```json
-{
-  "id_proveedor": 1,
-  "detalles": [
-    {
-      "id_producto": 1,
-      "cantidad": 5,
-      "precio_compra": 3000
-    }
-  ]
-}
-```
-
-Consultar después `/productos` y comprobar que el stock aumentó en 5.
-
-## Prueba 11: venta
-
-Consultar `/clientes` y `/productos` y usar IDs reales.
-
-```json
-{
-  "id_cliente": 1,
-  "descuento_porcentaje": 0,
-  "detalles": [
-    {
-      "id_producto": 1,
-      "cantidad": 2
-    }
-  ]
-}
-```
-
-Consultar nuevamente `/productos`: el stock debe disminuir en 2.
-
-## Prueba 12: stock insuficiente
-
-Si el producto tiene 3 unidades, intentar vender 10.
-
-El trigger debe generar un error de stock insuficiente y la venta no debe quedar guardada.
-
-## Prueba 13: permisos
-
-Crear o registrar un vendedor, autorizar su token y ejecutar:
-
-```text
-GET /usuarios
-```
-
-Debe recibir `403` porque ese endpoint requiere administrador.
-
-## Prueba 14: dashboard
-
-Autorizar administrador y ejecutar:
-
-```text
-GET /reportes/dashboard
-```
-
-Debe devolver el resumen calculado con datos de la base.
-
----
-
-# 34. RESPUESTAS CORTAS PARA PREGUNTAS TÉCNICAS
+# 33. RESPUESTAS CORTAS PARA PREGUNTAS TÉCNICAS
 
 ### ¿Por qué React?
 
@@ -1091,24 +909,24 @@ Debe devolver el resumen calculado con datos de la base.
 
 ---
 
-# 35. LA EXPLICACIÓN GENERAL PARA MEMORIZAR
+# 34. LA EXPLICACIÓN GENERAL PARA MEMORIZAR
 
 > "DataCore está dividido por capas. En el frontend usamos React y TypeScript para las interfaces y el manejo del estado. Las vistas se comunican mediante `api.ts` con una API creada en FastAPI. FastAPI organiza los endpoints por routers, valida los datos con Pydantic y controla autenticación y roles mediante JWT. SQLAlchemy representa las tablas y permite consultar PostgreSQL. En PostgreSQL tenemos claves primarias, claves foráneas, restricciones y triggers. Los triggers son especialmente importantes para el inventario porque una compra aumenta el stock y una venta lo disminuye, evitando que el stock quede negativo. Finalmente, el backend devuelve JSON y React utiliza esa información para actualizar las pantallas. El dashboard administrativo se consulta mediante `/reportes/dashboard`, donde los datos se calculan con `SUM`, `COUNT`, `JOIN` y `GROUP BY` y luego se muestran en Reportes."
 
 ---
 
-# 36. ORDEN RECOMENDADO PARA SUSTENTAR
+# 35. ORDEN RECOMENDADO PARA SUSTENTAR
 
 1. Explicar qué problema resuelve DataCore.
 2. Mostrar arquitectura: React → FastAPI → SQLAlchemy → PostgreSQL.
 3. Mostrar tablas y relaciones.
 4. Explicar restricciones y triggers.
 5. Explicar login, hash y JWT.
-6. Mostrar `/docs` y probar login.
-7. Probar creación de datos reales.
-8. Hacer una compra y demostrar aumento de stock.
-9. Hacer una venta y demostrar disminución de stock.
-10. Intentar vender más stock y mostrar el error.
+6. Mostrar la documentación de la API en `/docs`.
+7. Mostrar la creación de registros desde la aplicación.
+8. Mostrar una compra y el aumento de stock.
+9. Mostrar una venta y la disminución de stock.
+10. Explicar cómo se controla el stock insuficiente.
 11. Entrar como vendedor y mostrar el `403` de usuarios.
 12. Entrar como administrador y mostrar Reportes / dashboard.
 

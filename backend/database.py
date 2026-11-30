@@ -10,6 +10,7 @@ import os
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 load_dotenv()
@@ -38,3 +39,12 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def guardar_cambios(db):
+    """Confirma una transaccion; si PostgreSQL falla, revierte los cambios."""
+    try:
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise

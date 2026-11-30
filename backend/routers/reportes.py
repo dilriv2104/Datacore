@@ -15,7 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from auth import requiere_rol
-from database import get_db
+from database import get_db, guardar_cambios
 from models.categoria import Categoria
 from models.orden_compra import DetalleCompra, OrdenCompra
 from models.producto import Producto
