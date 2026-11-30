@@ -21,13 +21,20 @@ if not DATABASE_URL:
         "Falta DATABASE_URL en backend/.env. Copia .env.example a .env y configura PostgreSQL."
     )
 
-# SQLAlchemy usa psycopg 3 para comunicarse con PostgreSQL.
-# Railway entrega URLs como postgresql:// o postgres://, que SQLAlchemy
-# asocia a psycopg2; se fuerza el driver psycopg 3 instalado.
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgres://"):]
-elif DATABASE_URL.startswith("postgresql://"):
-    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgresql://"):]
+def normalizar_url(url: str) -> str:
+    """Fuerza el driver psycopg 3 en cualquier URL de PostgreSQL.
+
+    Railway entrega postgres:// o postgresql://, que SQLAlchemy asocia a
+    psycopg2 (no instalado). Tambien se corrige postgresql+psycopg2://.
+    """
+    url = url.strip()
+    for prefijo in ("postgresql+psycopg2://", "postgres://", "postgresql://"):
+        if url.startswith(prefijo):
+            return "postgresql+psycopg://" + url[len(prefijo):]
+    return url
+
+
+DATABASE_URL = normalizar_url(DATABASE_URL)
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
