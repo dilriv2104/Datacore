@@ -22,6 +22,13 @@ if not DATABASE_URL:
     )
 
 # SQLAlchemy usa psycopg 3 para comunicarse con PostgreSQL.
+# Railway entrega URLs como postgresql:// o postgres://, que SQLAlchemy
+# asocia a psycopg2; se fuerza el driver psycopg 3 instalado.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgres://"):]
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgresql://"):]
+
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
